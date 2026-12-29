@@ -1,5 +1,9 @@
 # tods-validate
 
+[![CI](https://github.com/ChelseaKR/tods-validate/actions/workflows/ci.yml/badge.svg)](https://github.com/ChelseaKR/tods-validate/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/tods-validate.svg)](https://pypi.org/project/tods-validate/)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 A validator for [Transit Operational Data Standard (TODS)](https://tods-transit.org/)
 feeds, with a CLI and a GitHub Action.
 
@@ -15,6 +19,9 @@ validator checks feeds against the current spec, TODS v2.1.0.
 `tods-validate` reads a TODS package, checks it against the spec, and reports
 findings in language a scheduler can act on. Each finding says what is wrong,
 where, and what good looks like, and cites the spec section it comes from.
+
+Beyond the sample feed in this repository, it has been tested against a
+pre-production TODS feed from a large U.S. transit agency.
 
 To try the validator without installing anything, use the
 [browser playground](https://chelseakr.github.io/tods-validate/). Validation
@@ -369,7 +376,9 @@ skipped; `--require-complete-run` adds the same opt-in gate it provides on
 - `tods-validate anonymize feed/ -o feed-anon/` writes a copy with
   person-identifying fields (employee IDs, license plates, vehicle IDs)
   pseudonymized before sharing. This is pseudonymization, not guaranteed
-  anonymity; see [SECURITY.md](SECURITY.md).
+  anonymity; see [SECURITY.md](SECURITY.md). The output must be outside the
+  input: `anonymize` and `fix` refuse to write over or into the package they
+  read.
 
 To fail CI only on findings introduced since a known-good run, capture a
 baseline (`--format json > baseline.json`) and pass `--baseline baseline.json`.

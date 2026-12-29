@@ -176,6 +176,61 @@ Added:
 
 Fixed:
 
+- Three accessibility fixes to the website, from a keyboard and zoom pass in
+  Chromium and WebKit (2026-11-17). The playground's report frame now takes
+  the height of the report it holds, so a long report scrolls with the page
+  instead of inside a 24rem window, and an empty frame is no longer a Tab stop
+  that shows no focus ring; its placeholder declares a language and follows
+  dark mode. The rule catalog's index and its 47 rule pages wrap their content
+  in a `<main>` landmark. The playground's file input stays inside its panel
+  when text spacing is raised. The playground byte ceiling moved from 13,824
+  to 14,976 for the first of these; `perf/bundle-baseline.json` has the
+  reason. The catalog index now links back to the playground and the
+  playground's footer links to the catalog; those two links are the only new
+  visible text. The CLI, Action, hook, Docker image, LSP and editor extension
+  are unchanged.
+- `make verify` had stopped passing on `main` with no commit to blame: two
+  dependency findings, neither in shipped code. Waiver WVR-001 (extract-zip, GHSA-jmr9-qjv8-65gv)
+  expired on 2026-11-15. It had matched nothing since the root tree moved off
+  extract-zip on 2026-09-08, so it is retired, not renewed. GHSA-fc5q-39xc-vjpf
+  (picomatch, high) was reported in `editor/vscode` with no waiver. No patched
+  picomatch exists and the newest `@vscode/vsce` still depends on it, so it is
+  accepted as WVR-003, scoped to `editor/vscode`, from 2026-11-17 to
+  2026-12-17. picomatch arrives only under `@vscode/vsce`, the extension's
+  packaging tool, which is a devDependency; the extension is unpublished.
+  The tests of the waiver mechanism now use a fixture with dates that move
+  with the calendar. They had borrowed the committed entry, so nine of them
+  failed on the day it expired. The committed registry is still held to being
+  well formed and unexpired, by three tests and by `make npm-audit`.
+- `make npm-audit` failed on GHSA-VFJ7-8CJW-P6XM (`braces`, high) in
+  `editor/vscode`, reached through `@vscode/vsce` -> `secretlint` -> `globby`
+  -> `fast-glob` -> `micromatch`. No patched `braces` exists, but
+  `@vscode/vsce` 4.0.0 no longer depends on `secretlint` or `globby`, so the
+  extension's packaging tool moves to `^4.0.0` and the chain is gone, along
+  with the two moderate advisories (`fast-uri`, `markdown-it`) that came in
+  with it. No waiver was needed. `npm run package` still produces a VSIX with
+  the same required entries, and the VSIX carries none of the packaging
+  toolchain. `@vscode/vsce` 4 needs Node 22 or later; every workflow here uses
+  Node 24. [#267](https://github.com/ChelseaKR/tods-validate/issues/267)
+
+- The VS Code extension's VSIX now includes `vscode-languageclient`, which the
+  client requires at activation. `editor/vscode/.vscodeignore` excluded all of
+  `node_modules/`, so an installed copy could not start. The packaging workflow
+  now fails if the archive lacks it. The extension also gains its own
+  `CHANGELOG.md` and a `repository.directory` field. It is still not published;
+  `docs/runbooks/publish-vscode-extension.md` has the steps.
+- `anonymize --output` and `fix -o` no longer write over the package they
+  read. Both accepted the input path as their destination and replaced the
+  operator's feed in place; for `anonymize` the loss was unrecoverable, because
+  the default salt is random and single-use, so the original `employee_id`,
+  `license_plate` and `vehicle_label` values had no inverse. That contradicted
+  the data cards, which say the tool writes nothing back. The shared writer now
+  refuses, with exit code 2 and both paths named, when the output is the input
+  directory or archive or lies inside the input directory. Paths are compared
+  by file identity after resolving, so `./feed/`, `feed/../feed` and a symlink
+  to `feed` are all caught. The check lives in `write_package`, whose `source`
+  argument is now required, so a future writer inherits it.
+  [#220](https://github.com/ChelseaKR/tods-validate/issues/220)
 - The GitHub Action and pre-commit examples taught a pin one release out of
   date, and nothing could notice. `README.md` and `.pre-commit-hooks.yaml` both
   named `v0.10.0` from the day `v0.11.0` shipped, which is the second time the
